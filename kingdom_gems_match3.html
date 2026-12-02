@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#142b52"><title>مملكة الجواهر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff;font-family:system-ui,Tahoma,sans-serif;background:linear-gradient(180deg,#173b70,#102447 60%,#09172e);display:flex;justify-content:center}
+.app{width:min(100%,520px);min-height:100vh;padding:14px 13px 26px;position:relative;overflow:hidden}
+header{text-align:center;padding:7px 0 12px}h1{margin:0;color:#ffe28a;font-size:27px;text-shadow:0 3px 0 #895323,0 5px 12px #0008}.tag{font-size:12px;color:#c9e5ff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 13px}.stat{background:#ffffff19;border:1px solid #ffffff35;border-radius:13px;padding:8px;text-align:center;box-shadow:inset 0 1px #ffffff25}.stat small{display:block;color:#cde5ff;font-size:11px}.stat b{font-size:19px;color:#ffe28a}
+.panel{background:linear-gradient(160deg,#3268a2,#1b3c69);border:2px solid #8fc8ff;border-radius:19px;padding:12px;box-shadow:0 6px 0 #0b1c36,0 12px 24px #0005}
+.goalrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:10px}.goalrow b{color:#ffe28a}.progress{height:9px;background:#102544;border-radius:9px;overflow:hidden;margin-top:6px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6ff0b0,#d6ff83);transition:width .2s}
+.board{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:8px;background:linear-gradient(145deg,#0c2344,#17365c);border-radius:14px;border:2px solid #6ca9dc;touch-action:manipulation}
+.tile{aspect-ratio:1;border:0;border-radius:10px;padding:0;display:grid;place-items:center;font-size:clamp(21px,6vw,31px);background:linear-gradient(145deg,#ffffff3b,#ffffff0b);box-shadow:inset 0 2px 3px #ffffff4a,inset 0 -3px 3px #0004,0 2px 0 #081a30;cursor:pointer;transition:transform .12s,filter .12s;user-select:none}
+.tile.selected{outline:3px solid #fff36b;transform:scale(.91);filter:brightness(1.3)}.tile.empty{visibility:hidden}.tile:active{transform:scale(.9)}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 7px;font-weight:900;color:#193052;background:linear-gradient(#ffe99c,#ffbf4c);box-shadow:0 4px 0 #a76a24;font-size:13px}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #a76a24}button:disabled{opacity:.45;filter:grayscale(1)}
+.tools{display:flex;gap:8px;margin-top:12px}.tools button{flex:1;background:linear-gradient(#c8e8ff,#6cb6ef);box-shadow:0 4px 0 #27669a}
+.message{text-align:center;min-height:27px;margin:11px 0 2px;color:#ffedaa;font-weight:700;font-size:13px}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.bottom button{background:linear-gradient(#b5f6d0,#53c78b);box-shadow:0 4px 0 #25845b}
+.overlay{position:fixed;inset:0;background:#06152be8;display:none;align-items:center;justify-content:center;padding:22px;z-index:5}.dialog{width:min(100%,360px);text-align:center;padding:23px;background:linear-gradient(160deg,#3c77b2,#18365f);border:3px solid #b8e1ff;border-radius:22px;box-shadow:0 10px 0 #081b34}.dialog h2{color:#ffe28a;margin:0 0 8px}.dialog p{color:#e2f2ff;line-height:1.6}.dialog button{width:100%;margin-top:8px}
+small.note{display:block;text-align:center;color:#a9c6e6;margin-top:14px;font-size:10px}
+@media(min-width:420px){.board{gap:6px;padding:10px}.tile{border-radius:12px}}
+</style></head>
+<body><div class="app">
+<header><h1>👑 مملكة الجواهر</h1><div class="tag">تحدّي المطابقة • اجمع النجوم وأنقذ المملكة!</div></header>
+<section class="stats">
+<div class="stat"><small>⭐ النجوم</small><b id="stars">0</b></div>
+<div class="stat"><small>❤️ المحاولات</small><b id="lives">5</b></div>
+<div class="stat"><small>🏰 المرحلة</small><b id="level">1</b></div>
+</section>
+<section class="panel">
+<div class="goalrow"><span>🎯 الهدف: اجمع <b id="target">18</b> قطعة</span><span>⏳ الحركات: <b id="moves">25</b></span></div>
+<div class="progress"><i id="progress"></i></div>
+<div style="height:10px"></div>
+<div class="board" id="board" aria-label="لوحة الجواهر"></div>
+<div class="controls">
+<button id="shuffle">🔀 خلط اللوحة</button>
+<button id="hint">💡 تلميح</button>
+<button id="restart">↻ إعادة المرحلة</button>
+</div>
+<div class="tools">
+<button id="hammer">🔨 مطرقة (<span id="hammers">3</span>)</button>
+<button id="bomb">💣 قنبلة (<span id="bombs">2</span>)</button>
+<button id="rocket">🚀 صاروخ (<span id="rockets">2</span>)</button>
+</div>
+<div class="message" id="message">بدّل قطعتين متجاورتين لتطابق 3 أو أكثر!</div>
+</section>
+<div class="bottom"><button id="map">🗺️ خريطة المملكة</button><button id="save">💾 حفظ التقدم</button></div>
+<small class="note">لعبة مجانية تجريبية — يتم حفظ تقدمك على هذا الجهاز</small>
+</div>
+<div class="overlay" id="overlay"><div class="dialog"><h2 id="dialogTitle">أحسنت!</h2><p id="dialogText"></p><button id="dialogAction">متابعة</button><button id="dialogClose" style="background:#c9e6ff;box-shadow:0 4px 0 #477ca9">إغلاق</button></div></div>
+<script>
+(()=>{
+const N=8, TYPES=['🔴','🔵','🟢','🟡','🟣','🟠'];
+const $=id=>document.getElementById(id);
+let game={level:1,stars:0,lives:5,hammers:3,bombs:2,rockets:2};
+let board=[],selected=null,remaining=25,target=18,collected=0,busy=false,tool=null;
+function goal(){target=18+(game.level-1)*4;remaining=Math.max(18,25-Math.floor((game.level-1)/3));collected=0}
+function rand(){return Math.floor(Math.random()*TYPES.length)}
+function createBoard(){board=Array.from({length:N},()=>Array(N).fill(0).map(rand));for(let r=0;r<N;r++)for(let c=0;c<N;c++){let guard=0;while(guard++<30&&((c>=2&&board[r][c]===board[r][c-1]&&board[r][c]===board[r][c-2])||(r>=2&&board[r][c]===board[r-1][c]&&board[r][c]===board[r-2][c])))board[r][c]=rand()} }
+function render(){
+$('stars').textContent=game.stars;$('lives').textContent=game.lives;$('level').textContent=game.level;$('target').textContent=target;$('moves').textContent=remaining;$('progress').style.width=Math.min(100,collected/target*100)+'%';
+$('hammers').textContent=game.hammers;$('bombs').textContent=game.bombs;$('rockets').textContent=game.rockets;
+$('board').innerHTML=board.map((row,r)=>row.map((v,c)=>`<button class="tile ${v<0?'empty':''} ${selected&&selected.r===r&&selected.c===c?'selected':''}" data-r="${r}" data-c="${c}" ${busy?'disabled':''}>${v<0?'':TYPES[v]}</button>`).join('')).join('');
+}
+function say(t){$('message').textContent=t}
+function matches(){let set=new Set();for(let r=0;r<N;r++){let s=0;while(s<N){let e=s+1;while(e<N&&board[r][e]===board[r][s]&&board[r][s]>=0)e++;if(e-s>=3)for(let c=s;c<e;c++)set.add(r*N+c);s=e}}
+for(let c=0;c<N;c++){let s=0;while(s<N){let e=s+1;while(e<N&&board[e][c]===board[s][c]&&board[s][c]>=0)e++;if(e-s>=3)for(let r=s;r<e;r++)set.add(r*N+c);s=e}}return [...set]}
+function adjacent(a,b){return Math.abs(a.r-b.r)+Math.abs(a.c-b.c)===1}
+function swap(a,b){let t=board[a.r][a.c];board[a.r][a.c]=board[b.r][b.c];board[b.r][b.c]=t}
+async function resolve(){let combo=0;while(true){let m=matches();if(!m.length)break;combo++;collected+=m.length;game.stars+=Math.ceil(m.length/3);m.forEach(i=>board[Math.floor(i/N)][i%N]=-1);render();await wait(150);for(let c=0;c<N;c++){let vals=[];for(let r=N-1;r>=0;r--)if(board[r][c]>=0)vals.push(board[r][c]);for(let r=N-1;r>=0;r--)board[r][c]=vals[N-1-r]??rand()}render();await wait(120)}
+if(combo>1)say('رائع! سلسلة مطابقة ×'+combo);
+if(collected>=target){game.stars+=5;save();show('🏆 انتصار!','أنهيت المرحلة '+game.level+' وحصلت على 5 نجوم إضافية.','المرحلة التالية',nextLevel)}
+else if(remaining<=0){game.lives=Math.max(0,game.lives-1);save();if(game.lives<=0)show('انتهت المحاولات','لا توجد محاولات متبقية. يمكنك إعادة المحاولة لاحقاً.','إعادة المحاولة',()=>{game.lives=5;restart()});else show('حاول مرة أخرى','لم تحقق الهدف هذه المرة. لا تستسلم!','إعادة المرحلة',restart)}
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function choose(r,c){if(busy)return;let p={r,c};if(tool){useTool(p);return}if(!selected){selected=p;render();return}if(selected.r===r&&selected.c===c){selected=null;render();return}if(!adjacent(selected,p)){selected=p;render();return}
+let a=selected;selected=null;swap(a,p);if(!matches().length){swap(a,p);say('هذه الحركة لا تصنع تطابقاً. اختر حركة أخرى.');render();return}
+remaining--;busy=true;render();await resolve();busy=false;render();save()}
+$('board').addEventListener('click',e=>{let b=e.target.closest('button.tile');if(b)choose(+b.dataset.r,+b.dataset.c)});
+function useTool(p){if(tool==='hammer'){if(!game.hammers)return say('لا توجد مطارق متبقية!');game.hammers--;board[p.r][p.c]=-1;drop();tool=null;remaining--;afterTool('ضربة مطرقة قوية!')}
+else if(tool==='bomb'){if(!game.bombs)return say('لا توجد قنابل متبقية!');game.bombs--;for(let r=Math.max(0,p.r-1);r<=Math.min(7,p.r+1);r++)for(let c=Math.max(0,p.c-1);c<=Math.min(7,p.c+1);c++)board[r][c]=-1;drop();tool=null;remaining--;afterTool('انفجار! أزلت مجموعة من القطع.')}
+else if(tool==='rocket'){if(!game.rockets)return say('لا توجد صواريخ متبقية!');game.rockets--;for(let c=0;c<N;c++)board[p.r][c]=-1;drop();tool=null;remaining--;afterTool('الصاروخ مسح الصف بالكامل!')}}
+function drop(){for(let c=0;c<N;c++){let vals=[];for(let r=N-1;r>=0;r--)if(board[r][c]>=0)vals.push(board[r][c]);for(let r=N-1;r>=0;r--)board[r][c]=vals[N-1-r]??rand()}}
+async function afterTool(t){busy=true;collected+=1;say(t);render();await resolve();busy=false;render();save()}
+function setTool(t){tool=tool===t?null:t;selected=null;say(tool?'اختر قطعة من اللوحة لاستخدام الأداة.':'تم إلغاء الأداة.');render()}
+$('hammer').onclick=()=>setTool('hammer');$('bomb').onclick=()=>setTool('bomb');$('rocket').onclick=()=>setTool('rocket');
+function findHint(){for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(let [dr,dc] of [[1,0],[0,1]]){let nr=r+dr,nc=c+dc;if(nr<N&&nc<N){swap({r,c},{r:nr,c:nc});let ok=matches().length>0;swap({r,c},{r:nr,c:nc});if(ok)return [{r,c},{r:nr,c:nc}]}}return null}
+$('hint').onclick=()=>{let h=findHint();if(h){selected=h[0];render();say('💡 جرّب تبديل القطعتين المحددتين!')}else say('اخلط اللوحة للحصول على حركات جديدة.')};
+$('shuffle').onclick=()=>{if(busy)return;createBoard();say('تم خلط اللوحة!');render();save()};
+function restart(){goal();createBoard();selected=null;busy=false;tool=null;say('مرحلة جديدة! طابق القطع لتحقيق الهدف.');render();save()}
+function nextLevel(){game.level++;goal();createBoard();hide();say('بدأت المرحلة '+game.level+'!');render();save()}
+function show(title,txt,action,fn){$('dialogTitle').textContent=title;$('dialogText').textContent=txt;$('dialogAction').textContent=action;$('overlay').style.display='flex';$('dialogAction').onclick=()=>{hide();fn()}}
+function hide(){$('overlay').style.display='none'}
+$('dialogClose').onclick=hide;
+$('restart').onclick=()=>{if(busy)return;restart()};
+$('map').onclick=()=>show('🗺️ خريطة المملكة','أنت الآن في المرحلة '+game.level+'. أكمل المراحل لجمع النجوم وترميم القصر!','العودة للعبة',hide);
+function save(){try{localStorage.setItem('royalMatchLikeSave',JSON.stringify(game))}catch(e){}}
+function load(){try{let s=JSON.parse(localStorage.getItem('royalMatchLikeSave'));if(s)game={...game,...s}}catch(e){}}
+$('save').onclick=()=>{save();say('تم حفظ تقدمك بنجاح!')};
+load();goal();createBoard();render();
+})();
+</script></body></html>
